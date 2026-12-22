@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кому нужен сайт</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f1f1f1);--dim:light-dark(#646464,#a3a3a3);--line:light-dark(#e4e4e4,#2d2d2d);--acc:light-dark(#d4380d,#ff8159)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:48px 20px 80px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:600;margin:0 0 12px;letter-spacing:-.02em}
+p{margin:0;max-width:66ch}.dim{color:var(--dim)}
+form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:32px 0 12px}
+input[type=search],select{width:100%;height:46px;padding:0 12px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 20px;font-size:15px}
+label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:8px 32px;padding:24px 0;border-top:1px solid var(--line)}
+li.done{opacity:.5}
+h2{font-size:20px;line-height:1.25;font-weight:600;margin:0 0 4px}
+.tag{font-weight:500}.broken .tag{color:var(--acc)}
+small{font-size:14px}
+a{color:inherit;text-decoration-color:var(--dim);text-underline-offset:3px;overflow-wrap:anywhere}a:hover{color:var(--acc)}
+.c a,.c span{display:block;padding:3px 0}
+.map{display:inline-block;margin-top:8px;font-weight:500}
+#none{padding:32px 0}
+@media(max-width:760px){main{padding-top:32px}form{grid-template-columns:1fr 1fr}form>:nth-child(1){grid-column:1/-1}li{grid-template-columns:minmax(0,1fr)}.c a{padding:8px 0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Кому нужен сайт</h1>
+<p>40 небольших заведений Европы: у кого-то сайта нет, у кого-то он сломан или устарел. Сверху те, кому проще всего объяснить пользу.</p>
+<form id="f">
+<input type="search" id="q" placeholder="Название, город, улица" aria-label="Поиск">
+<select id="s" aria-label="Что с сайтом"><option value="">Любая проблема</option><option value="broken">Сайт сломан</option><option value="none">Сайта нет</option><option value="old">Сайт устарел</option></select>
+<select id="k" aria-label="Тип заведения"><option value="">Все заведения</option></select>
+<select id="l" aria-label="Страна"><option value="">Все страны</option></select>
+</form>
+<div class="bar"><span class="dim" id="n" aria-live="polite"></span><label><input type="checkbox" id="h">Скрыть тех, кому написал</label></div>
+<ul id="list"></ul>
+<p id="none" hidden>Никого не нашлось. Попробуйте сбросить фильтры.</p>
+<p class="dim" style="border-top:1px solid var(--line);padding-top:24px"><small>Проверено 22 декабря 2026. Адреса, телефоны и часы: © участники OpenStreetMap, лицензия ODbL. Перед звонком откройте карту и убедитесь, что место работает.</small></p>
+</main>
+<script>
+{
+const S={none:'Сайта нет',broken:'Сайт сломан',old:'Сайт устарел'};
+// [id, название, тип, страна, город, проблема, пояснение, адрес, телефон, почта, instagram, facebook, сайт, ссылка ли сайт]
+const D=[
+['turbo','Turbo Zéro','Тату-салон','Франция','Нант','broken','В городском гиде turbozero.fr указан как сайт салона, а сейчас там реклама казино. Клиенты попадают туда.','11 Rue Paré, 44000','+33 2 28 08 06 76','contact.turbozero@gmail.com','turbozero_tatouage','turbozerosalon','turbozero.fr',0],
+['franz','Le Petit Franz','Кофейня','Германия','Лейпциг','broken','На домене бистро теперь статья про онлайн-казино. Почта на этом домене тоже не принимает письма, поэтому лучше звонить.','Merseburger Straße 27, 04177','+49 341 49262822','','','','le-petit-franz.de',0],
+['vert','Vert la couleur','Цветочный','Франция','Нант','broken','Сайт сделан на Flash, который браузеры больше не показывают. Вместо сайта серый экран.','82 Boulevard Victor Hugo, 44200','+33 2 51 82 08 49','vincent@vertlacouleur.fr','','','vertlacouleur.fr',1],
+['frosch','Cafe am Froschberg','Кофейня','Австрия','Линц','broken','Домен кафе выставлен на продажу за 200 €, но туристические сайты всё ещё ведут на него.','Ziegeleistraße 81, 4020','+43 732 606910','','','','cafe-am-froschberg.at',0],
+['frisch','Blumen Frisch','Цветочный','Австрия','Линц','broken','На сайте заглушка: «Здесь создаётся наша новая страница». То есть сайт им нужен прямо сейчас.','Garnisonstraße 13C, 4020','+43 732 781535','office@blumen-frisch.at','','','blumen-frisch.at',1],
+['tdep','Tattoo Department','Тату-салон','Австрия','Линц','broken','Вместо сайта страница хостинга «домен зарезервирован». Почта office@human-canvas.at тоже не работает, поэтому лучше звонить.','Rudolfstraße 29, 4040','+43 732 710578','','','','human-canvas.com',1],
+['copains','Copains & Levain','Пекарня','Франция','Нант','broken','На copainslevain.com надпись «Сайт в разработке, зайдите позже».','13 Rue des Marchandises, 44200','+33 2 28 08 78 87','','copainslevain','','copainslevain.com',1],
+['mok','Mok la fleur','Цветочный','Франция','Нант','broken','Домен moklafleur.com выдаёт ошибку подключения к Wix: сайт не привязан.','5 Rue Guépin, 44000','+33 2 28 49 05 52','moklafleur@gmail.com','moklafleur','','moklafleur.com',1],
+['jadore',"Café J'Adore",'Кофейня','Франция','Лион','broken','Сайт отвечает «Ошибка 500», хотя его указывают городские гиды.','28 Boulevard de la Croix-Rousse, 69001','+33 9 81 73 29 04','info@cafejadore.fr','','','cafejadore.fr',1],
+['ilcafe','il Cafe','Кофейня','Австрия','Грац','broken','Домен ilcafegraz.at больше не существует. Кофейня есть в гиде Falstaff.','Murgasse 7, 8010','+43 316 811492','il.cafegraz@gmail.com','','','ilcafegraz.at',0],
+['lili','Lili Flora','Цветочный','Франция','Лион','broken','Бесплатная страница на Webnode удалена, другого сайта не нашлось.','119 Grande Rue de la Guillotière, 69007','+33 9 54 87 16 27','liliflora.fleuriste@gmail.com','liliflora.fleuriste','liliflora.fleuriste','liliflora.webnode.fr',0],
+['boule','La Boule Carrée','Пекарня','Франция','Нант','broken','Домен laboulecarreeelephant.fr больше не существует, при этом у пекарни сотни отзывов.','80 Boulevard de la Prairie au Duc, 44200','+33 2 28 08 99 76','','','laboulecarreeelephant','laboulecarreeelephant.fr',0],
+['plaisir','Le Plaisir Sucré','Кондитерская','Франция','Лион','broken','Сайт открывается пустой белой страницей.','','+33 4 78 83 77 39','leplaisirsucre@hotmail.fr','frederic_breniaux','LeplaisirsucreLyon','leplaisirsucre.fr',1],
+['abaco','Tetería Ábaco Té','Чайная','Испания','Гранада','broken','Домен abacote.com больше не существует. Чайная описана в Lonely Planet.','Calle Álamo del Marqués 5, 18010','+34 958 99 57 88','','','','abacote.com',0],
+['adler','Café Am Adler','Кофейня','Германия','Лейпциг','broken','Вместо сайта страница «домен продаётся». Почта на этом же домене, может не дойти: надёжнее звонить.','Windorfer Straße 1, 04229','+49 341 33399533','mail@cafe-am-adler.de','','','cafe-am-adler.de',0],
+
+['brites','Brites','Пекарня','Португалия','Порту','none','Пекарня на закваске, о ней писали Time Out и гид Repsol. Домен brites.pt занят чужим сайтом.','Rua da Constituição 661, 4200-200','+351 928 149 181','','brites.pt','brites.pt'],
+['royale','Royale Pão Paixão','Пекарня','Португалия','Порту','none','Пекарня и бранчи, есть в Time Out и гиде Repsol. Своего сайта не нашлось.','Rua Guerra Junqueiro 634, 4150-387','+351 222 455 583','','royale_pao_paixao',''],
+['odete','Odete Bakery','Пекарня','Португалия','Порту','none','Несколько точек в Порту, а вместо сайта в каталогах стоит Instagram.','Rua de Santo Ildefonso 478, 4000-467','+351 910 866 107','odetebakery@gmail.com','odetebakery',''],
+['nordico','Nørdico','Кофейня','Португалия','Брага','none','Около 1000 отзывов и рейтинг 4,6, сайта не нашлось.','Rua do Anjo 90A, 4700-305','','nordico.coffeeshop@gmail.com','nordico.coffeeshop','Nordicocoffeeshop'],
+['semente','Semente','Кофейня','Португалия','Брага','none','Веганское кафе в старинной конюшне. Только страницы в каталогах и доставке.','Campo das Hortas 28, 4700-248','+351 253 467 098','semente.braga@gmail.com','',''],
+['damas','El Damasquino','Кондитерская','Испания','Сарагоса','none','Первая сирийская кондитерская в Арагоне. Есть только соцсети.','Calle San Vicente Mártir','+34 876 65 27 87','','eldamasquino_zgz','eldamasquino_zgz'],
+['dice','Dice Tattoo Shop','Тату-салон','Италия','Болонья','none','Рейтинг 5,0 при 226 отзывах. Работы видны только в соцсетях.','Via San Nicolò 3d, 40126','+39 051 014 9563','','dicetattooshop','dicetattooshop'],
+['meta','Meta Tattoo Lab','Тату-салон','Италия','Болонья','none','Рейтинг 5,0 при 197 отзывах, запись по договорённости. Вместо сайта Instagram.','Via della Grada 11, 40122','+39 351 892 4688','','_metatattoolab',''],
+['street','Street Dream Tattoo','Тату-салон','Италия','Болонья','none','Рейтинг 4,9, около 90 отзывов. Своего сайта не нашлось.','Via Caldarese 4c, 40125','+39 327 199 8885','streetdreamtattoo.bo@gmail.com','streetdreamtattoo',''],
+['duca',"Il Duca D'Amalfi",'Кондитерская','Италия','Болонья','none','Неаполитанская кондитерская у Piazza Maggiore, есть в гиде Gambero Rosso. Сайта не нашлось.',"Piazza de' Celestini 3/A",'+39 051 265146','ducadamalfi@gmail.com','',''],
+['fukafe','Fukafe','Кофейня','Польша','Гданьск','none','Веганское кафе с 2015 года, больше 1000 отзывов и рейтинг 4,6. Есть только соцсети.','ul. Wajdeloty 22, 80-437','+48 537 169 321','fu.kontakt@gmail.com','fukafe','fukafe1'],
+['cor','COR Coffee Bar','Кофейня','Австрия','Грац','none','Рейтинг 4,9 при 65 отзывах. Есть только Instagram.','Krenngasse 36, 8010','+43 664 4267186','','corcoffeebar',''],
+['boehmer','Bäckerei Böhmer','Пекарня','Германия','Нюрнберг','none','Рейтинг 4,9, больше 280 отзывов. Своего сайта не нашлось.','Sulzbacher Straße 99, 90489','+49 911 557857','','baeckerei_boehmer',''],
+['nasch','NaschSalon','Кофейня','Германия','Лейпциг','none','Есть почта и соцсети. На naschsalon.de только техническая заглушка регистратора.','Karl-Liebknecht-Straße 92, 04275','+49 341 22535112','naschsalon2020@gmail.com','naschsalon_leipzig','profile.php?id=100063884325555'],
+['jean','Boulangerie Jean','Пекарня','Франция','Нант','none','Районная пекарня, есть только соцсети.','66 Boulevard Victor Hugo, 44200','+33 2 40 75 44 30','boulangeriejean44@gmail.com','boulangerie_jean','boulangeriejean44'],
+['backt','Backt','Пекарня','Франция','Нант','none','Пекарня с кофейней, рейтинг 4,7. Есть только соцсети.','7 bis Rue du Général Buat, 44000','+33 2 40 49 03 17','backtnantes@gmail.com','backtnantes','BACKTNANTES'],
+
+['majch','Piekarnia Majchrowski','Пекарня','Польша','Гданьск','old','Сайт на фреймах из 2000-х, на телефоне не читается. У пекарни сильная история: работает с 1970-х.','ul. Dolna Brama 12, 80-821','+48 58 305 91 24','','','','piekarnia.gt.pl',1],
+['chich','Bar Chichibo','Кофейня','Италия','Болонья','old','Бесплатный шаблон Webnode 2010 года с опросом посетителей, без мобильной версии.','Via Giacomo Matteotti 24a, 40129','+39 051 356655','','','barchichibo','chichibo.webnode.it',1],
+['hick','Bäckerei Hickmann','Пекарня','Германия','Лейпциг','old','Пекарня с 1898 года, а сайт собран в программе конца 90-х: без мобильной версии и защищённого соединения.','Dieskaustraße 65, 04229','+49 341 41292700','webmaster@baeckereihickmann.de','','','baeckereihickmann.de',1],
+['wagner','Cafe Wagner','Кофейня','Германия','Лейпциг','old','Последнее событие на сайте от 2023 года, мелкий текст, нет мобильной версии.','Richard-Wagner-Platz 1','+49 341 99994948','info@wagner-cafe.de','','','wagner-cafe.de',1],
+['koenig','Café König','Кофейня','Австрия','Грац','old','Рейтинг 4,8, а сайт старый, табличный, на телефоне не подстраивается.','Sackstraße 14, 8010','+43 316 830326','willkommen@cafe-koenig.at','','','cafe-koenig.at',1],
+['schwal','Café Schwalbennest','Кофейня','Австрия','Грац','old','Мелкий серый текст, нет мобильной версии, на главной старое объявление о часах работы.','Franziskanerplatz 1, 8010','+43 316 818892','mail@schwalben.at','','','schwalben.at',1],
+['canton',"Canton de' Fiori",'Кофейня','Италия','Болонья','old','Бар на главной улице города. На сайте нет мобильной версии, а вместо фотогалереи виден кусок кода.',"Via dell'Indipendenza 1c, 40121",'+39 051 267300','','','','cantondefiori.it',1],
+['bekoe','Bekö Art','Тату-салон','Германия','Лейпциг','old','Нет мобильной версии, вход на сайт закрывает рекламное окно.','','+49 341 2310567','info@bekoe-art.de','bekoe_art','','bekoe-art.de',1],
+['zier','ZierlichManierlich','Кофейня','Германия','Лейпциг','old','Летнее кафе в вагончике, рейтинг 4,7. На сайте только название и фото: ни меню, ни часов, ни адреса.','Am Elsterwehr, 04109','','zierlichmanierlich@freenet.de','zierlichmanierlichcafe','zierlichmanierlichcafe','zierlichmanierlich.de',1],
+].map(r=>Object.fromEntries('id name kind land city st why addr tel mail ig fb site live'.split(' ').map((k,i)=>[k,r[i]||''])));
+
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const KEY='leads-v1';let mem={done:{}};
+try{mem=JSON.parse(localStorage.getItem(KEY))||mem}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+const C={'Нант':'Nantes','Лейпциг':'Leipzig','Линц':'Linz','Лион':'Lyon','Грац':'Graz','Гранада':'Granada','Порту':'Porto','Брага':'Braga','Сарагоса':'Zaragoza','Болонья':'Bologna','Гданьск':'Gdansk','Нюрнберг':'Nürnberg'};
+const map=d=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([d.name,d.addr,C[d.city]].filter(Boolean).join(', '));
+const fbu=d=>'https://www.facebook.com/'+d.fb,igu=d=>'https://www.instagram.com/'+d.ig+'/';
+const a=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+for(const [i,f] of [['k','kind'],['l','land']])$(i).insertAdjacentHTML('beforeend',[...new Set(D.map(d=>d[f]))].sort().map(v=>`<option>${esc(v)}</option>`).join(''));
+const row=d=>`<li class="${d.st}${mem.done[d.id]?' done':''}"><div><h2>${esc(d.name)}</h2><span class="dim">${esc(d.kind)}, ${esc(d.city)}, ${esc(d.land)}</span><br><label><input type="checkbox" id="d-${d.id}" data-id="${d.id}"${mem.done[d.id]?' checked':''}>Написал</label></div>
+<div><span class="tag">${S[d.st]}</span><p>${esc(d.why)}</p>${d.site?`<small class="dim">${d.live?a('http://'+d.site,d.site):esc(d.site)}</small>`:''}</div>
+<div class="c">${d.tel?`<a href="tel:${d.tel.replace(/ /g,'')}">${esc(d.tel)}</a>`:''}${d.mail?`<a href="mailto:${esc(d.mail)}">${esc(d.mail)}</a>`:''}${d.ig?a(igu(d),'Instagram: '+d.ig):''}${d.fb?a(fbu(d),'Facebook'):''}<span class="dim">${esc(d.addr)}</span><a class="map" href="${esc(map(d))}" target="_blank" rel="noopener">Открыть в Google Картах</a></div></li>`;
+function draw(){
+ const q=$('q').value.trim().toLowerCase();
+ const r=D.filter(d=>(!q||[d.name,d.city,d.land,d.addr,d.kind].join(' ').toLowerCase().includes(q))&&(!$('s').value||d.st===$('s').value)&&(!$('k').value||d.kind===$('k').value)&&(!$('l').value||d.land===$('l').value)&&!($('h').checked&&mem.done[d.id]));
+ $('list').innerHTML=r.map(row).join('');$('none').hidden=!!r.length;count(r.length);
+}
+let shown=0;
+function count(n){shown=n;$('n').textContent=`Показано ${n} из ${D.length}. Написал: ${D.filter(d=>mem.done[d.id]).length}`}
+for(const i of ['q','s','k','l','h'])if(mem[i]!=null){if(i==='h')$(i).checked=mem[i];else $(i).value=mem[i]}
+$('f').addEventListener('submit',e=>e.preventDefault());
+for(const i of ['q','s','k','l','h'])$(i).addEventListener('input',()=>{mem[i]=i==='h'?$(i).checked:$(i).value;save();draw()});
+$('list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)mem.done[id]=1;else delete mem.done[id];save();if($('h').checked)draw();else{e.target.closest('li').classList.toggle('done',e.target.checked);count(shown)}});
+draw();
+}
+</script>
+</body>
+</html>
